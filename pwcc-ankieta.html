@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ankieta · Investment Club PWCC</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;1,400&display=swap');
+
+  :root {
+    --ink: #1A1728;
+    --ink-2: #4A4560;
+    --ink-3: #8C87A6;
+    --accent: #534AB7;
+    --accent-light: #EEEDFE;
+    --accent-mid: #7F77DD;
+    --border: #E2E0EE;
+    --bg: #FAFAFA;
+    --white: #FFFFFF;
+    --radius: 10px;
+    --gold: #B89A5A;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  header {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-mark {
+    width: 32px;
+    height: 32px;
+    background: var(--accent);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo-mark span {
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -.5px;
+  }
+  .logo-text {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: .01em;
+  }
+  .logo-sub {
+    font-size: 11px;
+    color: var(--ink-3);
+    margin-top: 1px;
+  }
+
+  /* Main layout */
+  main {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 48px 24px 80px;
+  }
+
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 560px;
+    overflow: hidden;
+    box-shadow: 0 2px 20px rgba(83,74,183,.06);
+  }
+
+  /* Progress bar */
+  .prog-bar {
+    height: 3px;
+    background: var(--border);
+  }
+  .prog-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width .4s ease;
+  }
+
+  /* Card inner */
+  .card-inner {
+    padding: 36px 40px 40px;
+  }
+
+  .step-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .q-title {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.35;
+    margin-bottom: 6px;
+  }
+
+  .q-sub {
+    font-size: 13px;
+    color: var(--ink-3);
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  /* Steps */
+  .step { display: none; }
+  .step.active { display: block; }
+
+  /* Options */
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+    user-select: none;
+  }
+  .opt:hover { border-color: var(--accent-mid); background: var(--accent-light); }
+  .opt.sel { border-color: var(--accent); background: var(--accent-light); }
+
+  .opt input { accent-color: var(--accent); flex-shrink: 0; width: 16px; height: 16px; }
+  .opt span { font-size: 14px; color: var(--ink); line-height: 1.4; }
+
+  /* Inputs */
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-2);
+    margin-bottom: 6px;
+    letter-spacing: .02em;
+  }
+  .field input, .field select {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    color: var(--ink);
+    background: var(--white);
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(83,74,183,.1);
+  }
+  .field input::placeholder { color: var(--ink-3); }
+  .field .req { color: #C0392B; margin-left: 2px; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  /* Nav */
+  .nav {
+    display: flex;
+    gap: 10px;
+    margin-top: 28px;
+    align-items: center;
+  }
+  .btn {
+    padding: 11px 22px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 500;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition: all .15s;
+    border: none;
+  }
+  .btn-back {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--ink-3);
+    padding: 11px 18px;
+  }
+  .btn-back:hover { background: var(--bg); border-color: var(--ink-3); }
+  .btn-next {
+    background: var(--accent);
+    color: white;
+    flex: 1;
+  }
+  .btn-next:hover { background: #3C3489; }
+
+  /* End screens */
+  .end { display: none; }
+
+  .end-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 560px;
+    padding: 48px 40px;
+    box-shadow: 0 2px 20px rgba(83,74,183,.06);
+    text-align: center;
+  }
+
+  .end-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--accent-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 24px;
+  }
+
+  .end-card h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 26px;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+
+  .end-card p {
+    font-size: 14px;
+    color: var(--ink-2);
+    line-height: 1.7;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+
+  .next-steps {
+    margin-top: 32px;
+    text-align: left;
+    border-top: 1px solid var(--border);
+    padding-top: 28px;
+  }
+  .next-steps h3 {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 18px;
+  }
+  .nxt-row {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 14px;
+    align-items: flex-start;
+  }
+  .nxt-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .nxt-row p { font-size: 13px; color: var(--ink); line-height: 1.5; }
+  .nxt-row p em { font-size: 12px; color: var(--ink-3); font-style: normal; display: block; }
+
+  /* Italic serif accent in hero of success */
+  .serif-accent {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 24px;
+    font-size: 11px;
+    color: var(--ink-3);
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 600px) {
+    .card-inner { padding: 28px 24px 32px; }
+    .two-col { grid-template-columns: 1fr; }
+    main { padding: 24px 16px 60px; }
+    header { padding: 14px 20px; }
+    .end-card { padding: 36px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark"><span>PW</span></div>
+  <div>
+    <div class="logo-text">Investment Club PWCC</div>
+    <div class="logo-sub">Polish Women Chamber of Commerce</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- SURVEY -->
+  <div id="survey">
+    <div class="card">
+      <div class="prog-bar"><div class="prog-fill" id="prog" style="width:8%"></div></div>
+      <div class="card-inner">
+
+        <!-- Krok 1 -->
+        <div class="step active" id="s1">
+          <div class="step-label">Krok 1 z 6 · Dane kontaktowe</div>
+          <div class="q-title">Zacznijmy od podstaw</div>
+          <div class="q-sub">Wszystkie dane są poufne i trafiają wyłącznie do Komitetu Programowego PWCC.</div>
+          <div class="two-col">
+            <div class="field"><label>Imię i nazwisko <span class="req">*</span></label><input type="text" id="c-name" placeholder="Anna Nowak"></div>
+            <div class="field"><label>Firma <span class="req">*</span></label><input type="text" id="c-co" placeholder="Nazwa firmy"></div>
+          </div>
+          <div class="field"><label>E-mail biznesowy <span class="req">*</span></label><input type="email" id="c-email" placeholder="anna@firma.pl"></div>
+          <div class="field"><label>Telefon <span style="color:var(--ink-3);font-weight:400">(opcjonalnie)</span></label><input type="tel" id="c-tel" placeholder="+48 600 000 000"></div>
+          <div class="nav"><button class="btn btn-next" onclick="next(1)">Dalej →</button></div>
+        </div>
+
+        <!-- Krok 2 -->
+        <div class="step" id="s2">
+          <div class="step-label">Krok 2 z 6 · Czego szukasz</div>
+          <div class="q-title">Czego najbardziej szukasz w sieci biznesowej?</div>
+          <div class="q-sub">Możesz wybrać więcej niż jedną odpowiedź.</div>
+          <div class="opts">
+            <label class="opt"><input type="checkbox" name="szukam" value="partnerstwa"><span>Partnerstwa i kooperacje z innymi firmami</span></label>
+            <label class="opt"><input type="checkbox" name="szukam" value="kapital"><span>Dostęp do kapitału lub inwestorów</span></label>
+            <label class="opt"><input type="checkbox" name="szukam" value="ekspansja"><span>Wsparcie w ekspansji na nowe rynki</span></label>
+            <label class="opt"><input type="checkbox" name="szukam" value="mentoring"><span>Wymiana wiedzy z liderami</span></label>
+            <label class="opt"><input type="checkbox" name="szukam" value="widocznosc"><span>Widoczność i promocja mojego projektu lub firmy</span></label>
+            <label class="opt"><input type="checkbox" name="szukam" value="relacje"><span>Relacje biznesowe, które naprawdę działają</span></label>
+          </div>
+          <div class="nav">
+            <button class="btn btn-back" onclick="back(2)">←</button>
+            <button class="btn btn-next" onclick="next(2)">Dalej →</button>
+          </div>
+        </div>
+
+        <!-- Krok 3 -->
+        <div class="step" id="s3">
+          <div class="step-label">Krok 3 z 6 · Co wnosisz</div>
+          <div class="q-title">Co możesz wnieść do kręgu?</div>
+          <div class="q-sub">W PWCC każda osoba jest jednocześnie mentorem i osobą wspieraną. Możesz wybrać więcej niż jedną odpowiedź.</div>
+          <div class="opts">
+            <label class="opt"><input type="checkbox" name="wnosze" value="siec"><span>Szeroką sieć kontaktów w mojej branży lub regionie</span></label>
+            <label class="opt"><input type="checkbox" name="wnosze" value="wiedza"><span>Specjalistyczną wiedzę ekspercką</span></label>
+            <label class="opt"><input type="checkbox" name="wnosze" value="kapital"><span>Możliwości inwestycyjne lub dostęp do kapitału</span></label>
+            <label class="opt"><input type="checkbox" name="wnosze" value="rynki"><span>Dostęp do nowych rynków lub klientów</span></label>
+            <label class="opt"><input type="checkbox" name="wnosze" value="skalowanie"><span>Doświadczenie w skalowaniu biznesu</span></label>
+            <label class="opt"><input type="checkbox" name="wnosze" value="projekt"><span>Konkretny projekt do współpracy lub współinwestowania</span></label>
+          </div>
+          <div class="nav">
+            <button class="btn btn-back" onclick="back(3)">←</button>
+            <button class="btn btn-next" onclick="next(3)">Dalej →</button>
+          </div>
+        </div>
+
+        <!-- Krok 4 -->
+        <div class="step" id="s4">
+          <div class="step-label">Krok 4 z 6 · Twoja firma</div>
+          <div class="q-title">Jaki jest roczny obrót Twojej firmy?</div>
+          <div class="q-sub">Łączymy firmy na różnych etapach — tę różnorodność traktujemy jako siłę.</div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="etap" value="1-5"><span>1–5 mln PLN rocznie</span></label>
+            <label class="opt"><input type="radio" name="etap" value="5-20"><span>5–20 mln PLN rocznie</span></label>
+            <label class="opt"><input type="radio" name="etap" value="20-100"><span>20–100 mln PLN rocznie</span></label>
+            <label class="opt"><input type="radio" name="etap" value="100+"><span>Powyżej 100 mln PLN rocznie</span></label>
+            <label class="opt"><input type="radio" name="etap" value="ponizej"><span>Jeszcze poniżej 1 mln PLN</span></label>
+          </div>
+          <div class="nav">
+            <button class="btn btn-back" onclick="back(4)">←</button>
+            <button class="btn btn-next" onclick="next(4)">Dalej →</button>
+          </div>
+        </div>
+
+        <!-- Krok 5 -->
+        <div class="step" id="s5">
+          <div class="step-label">Krok 5 z 6 · Projekt</div>
+          <div class="q-title">Czy masz projekt gotowy do prezentacji w klubie?</div>
+          <div class="q-sub">Trójkąt Miesiąca — co miesiąc trzy projekty z różnych branż są promowane we wszystkich kanałach klubu.</div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="projekt" value="tak"><span>Tak — mam projekt gotowy do prezentacji</span></label>
+            <label class="opt"><input type="radio" name="projekt" value="wkrotce"><span>Będę miał/a projekt w ciągu kilku miesięcy</span></label>
+            <label class="opt"><input type="radio" name="projekt" value="nie"><span>Nie — wchodzę jako partner i źródło kontaktów</span></label>
+          </div>
+          <div class="nav">
+            <button class="btn btn-back" onclick="back(5)">←</button>
+            <button class="btn btn-next" onclick="next(5)">Dalej →</button>
+          </div>
+        </div>
+
+        <!-- Krok 6 -->
+        <div class="step" id="s6">
+          <div class="step-label">Krok 6 z 6 · Ostatni krok</div>
+          <div class="q-title">Jeszcze kilka szczegółów</div>
+          <div class="q-sub"></div>
+          <div class="opts" style="margin-bottom:20px">
+            <label class="opt"><input type="radio" name="etapDolaczenia" value="info"><span>Szukam informacji, jestem na początku</span></label>
+            <label class="opt"><input type="radio" name="etapDolaczenia" value="zainteresowany"><span>Jestem zainteresowany/a, chcę dowiedzieć się więcej</span></label>
+            <label class="opt"><input type="radio" name="etapDolaczenia" value="gotowy"><span>Jestem gotowy/a — chcę złożyć zgłoszenie</span></label>
+          </div>
+
+          <div style="border-top:1px solid var(--border);padding-top:20px;margin-bottom:6px">
+            <div style="font-size:14px;font-weight:500;color:var(--ink);margin-bottom:14px">Chcę umówić rozmowę informacyjną z Komitetem PWCC</div>
+            <div class="opts" style="margin-bottom:16px">
+              <label class="opt"><input type="radio" name="rozmowa" value="tak"><span>Tak</span></label>
+              <label class="opt"><input type="radio" name="rozmowa" value="nie"><span>Nie</span></label>
+            </div>
+          </div>
+
+          <div id="godziny-wrap" style="display:none;margin-bottom:16px">
+            <div style="font-size:13px;color:var(--ink-2);margin-bottom:10px;font-weight:500">Kiedy najlepiej zadzwonić?</div>
+            <div class="opts">
+              <label class="opt"><input type="radio" name="godziny" value="8-10"><span>Rano (8:00–10:00)</span></label>
+              <label class="opt"><input type="radio" name="godziny" value="10-12"><span>Przedpołudnie (10:00–12:00)</span></label>
+              <label class="opt"><input type="radio" name="godziny" value="12-14"><span>Południe (12:00–14:00)</span></label>
+              <label class="opt"><input type="radio" name="godziny" value="14-17"><span>Popołudnie (14:00–17:00)</span></label>
+              <label class="opt"><input type="radio" name="godziny" value="17+"><span>Po 17:00</span></label>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--border);padding-top:20px">
+            <div class="field">
+              <label>Skąd dowiedziałeś/aś się o PWCC? <span style="color:var(--ink-3);font-weight:400">(opcjonalnie)</span></label>
+              <select id="c-src">
+                <option value="">— wybierz —</option>
+                <option>Polecenie znajomego / członka klubu</option>
+                <option>Polish Women Chamber of Commerce</option>
+                <option>LinkedIn</option>
+                <option>Instagram</option>
+                <option>Wydarzenie / konferencja</option>
+                <option>Inne</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="nav">
+            <button class="btn btn-back" onclick="back(6)">←</button>
+            <button class="btn btn-next" onclick="submitForm()">Wyślij zgłoszenie →</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- SOFT DISQUALIFY -->
+  <div id="disq" class="end">
+    <div class="end-card">
+      <div class="end-icon">🕐</div>
+      <h2>Wróć do nas <span class="serif-accent">za jakiś czas</span></h2>
+      <p>Investment Club PWCC jest skierowany do firm z obrotem minimum 1 mln PLN rocznie.<br><br>Polish Women Chamber of Commerce oferuje inne programy wsparcia dla firm na wcześniejszych etapach — chętnie pokierujemy.</p>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div id="done" class="end">
+    <div class="end-card">
+      <div class="end-icon">✓</div>
+      <h2>Dziękujemy — <span class="serif-accent">odezwiemy się</span></h2>
+      <p>Komitet Programowy PWCC przejrzy Twój profil i skontaktuje się z Tobą w ciągu <strong>7 dni roboczych</strong>. Jeśli widzimy dopasowanie — zaprosimy Cię na rozmowę. Bez zobowiązań.</p>
+      <div class="next-steps">
+        <h3>Co dalej</h3>
+        <div class="nxt-row"><div class="nxt-num">1</div><p>E-mail z potwierdzeniem od Komitetu Programowego<em>W ciągu 7 dni roboczych</em></p></div>
+        <div class="nxt-row"><div class="nxt-num">2</div><p>Rozmowa kwalifikacyjna (online lub w Warszawie)<em>Jeśli widzimy dopasowanie</em></p></div>
+        <div class="nxt-row"><div class="nxt-num">3</div><p>Oficjalne zgłoszenie i Deklaracja Integralności<em>Po pozytywnej decyzji Komitetu</em></p></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Investment Club PWCC · Pod patronatem Polish Women Chamber of Commerce · Dane poufne
+</footer>
+
+<script>
+  const TOTAL = 6;
+
+  function setProgress(n) {
+    document.getElementById('prog').style.width = (n / TOTAL * 100) + '%';
+  }
+
+  function showStep(n) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById('s' + n).classList.add('active');
+    setProgress(n);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function back(from) { showStep(from - 1); }
+
+  function next(from) {
+    if (from === 1) {
+      const name = document.getElementById('c-name').value.trim();
+      const co = document.getElementById('c-co').value.trim();
+      const email = document.getElementById('c-email').value.trim();
+      if (!name || !co || !email) { alert('Proszę uzupełnić imię i nazwisko, firmę i e-mail.'); return; }
+    }
+    if (from === 2) {
+      if (!document.querySelectorAll('input[name="szukam"]:checked').length) { alert('Wybierz co najmniej jedną odpowiedź.'); return; }
+    }
+    if (from === 3) {
+      if (!document.querySelectorAll('input[name="wnosze"]:checked').length) { alert('Wybierz co najmniej jedną odpowiedź.'); return; }
+    }
+    if (from === 4) {
+      const r = document.querySelector('input[name="etap"]:checked');
+      if (!r) { alert('Proszę wybrać odpowiedź.'); return; }
+      if (r.value === 'ponizej') {
+        document.getElementById('survey').style.display = 'none';
+        document.getElementById('disq').style.display = 'flex';
+        return;
+      }
+    }
+    if (from === 5) {
+      if (!document.querySelector('input[name="projekt"]:checked')) { alert('Proszę wybrać odpowiedź.'); return; }
+    }
+    showStep(from + 1);
+  }
+
+  function submitForm() {
+    if (!document.querySelector('input[name="etapDolaczenia"]:checked')) { alert('Proszę wybrać etap dołączenia.'); return; }
+    if (!document.querySelector('input[name="rozmowa"]:checked')) { alert('Proszę odpowiedzieć czy chcesz umówić rozmowę.'); return; }
+    document.getElementById('survey').style.display = 'none';
+    document.getElementById('done').style.display = 'flex';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Opt highlight
+  document.addEventListener('change', function(e) {
+    if (e.target.matches('input[type="radio"], input[type="checkbox"]')) {
+      const name = e.target.name;
+      if (e.target.type === 'radio') {
+        document.querySelectorAll(`input[name="${name}"]`).forEach(i => i.closest('.opt') && i.closest('.opt').classList.remove('sel'));
+        e.target.closest('.opt') && e.target.closest('.opt').classList.add('sel');
+      } else {
+        e.target.closest('.opt') && e.target.closest('.opt').classList.toggle('sel', e.target.checked);
+      }
+      // Show/hide godziny
+      if (name === 'rozmowa') {
+        document.getElementById('godziny-wrap').style.display = e.target.value === 'tak' ? 'block' : 'none';
+      }
+    }
+  });
+
+  // Init
+  document.getElementById('disq').style.display = 'none';
+  document.getElementById('done').style.display = 'none';
+  setProgress(1);
+</script>
+</body>
+</html>
